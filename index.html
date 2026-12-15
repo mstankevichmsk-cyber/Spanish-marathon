@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172d48">
+<title>Испанский марафон 🇪🇸</title>
+<style>
+:root{--navy:#172d48;--ink:#182235;--muted:#667085;--line:#e5e9f0;--bg:#f4f6fa;--green:#16834b;--red:#c53d42}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:18px 14px 40px}
+header{background:linear-gradient(135deg,#172d48,#274c70);color:white;border-radius:22px;padding:24px;margin-bottom:16px;box-shadow:0 12px 30px #172d4820}
+.brand{font-size:13px;letter-spacing:.12em;font-weight:800;color:#d4e6f7}.hero{font-size:clamp(28px,7vw,40px);font-weight:850;line-height:1.08;margin:16px 0 8px}.sub{color:#d6e3f2;margin:0;line-height:1.5}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #172d4808}
+h2{font-size:19px;margin:0 0 14px}.muted{color:var(--muted);font-size:14px}
+.levels{display:grid;gap:10px}.level{width:100%;text-align:left;border:1px solid var(--line);background:white;border-radius:14px;padding:16px;cursor:pointer;color:var(--ink);font:inherit;transition:.15s}.level:hover,.choice:hover{border-color:#8ca8c5;transform:translateY(-1px)}.level strong{display:block;font-size:17px;margin-bottom:4px}.level span{font-size:13px;color:var(--muted)}
+button{font:inherit}.primary{border:0;background:var(--navy);color:white;padding:13px 18px;border-radius:12px;font-weight:750;cursor:pointer;width:100%}.primary:disabled{opacity:.45;cursor:not-allowed}.secondary{background:white;color:var(--navy);border:1px solid var(--line);padding:11px 16px;border-radius:12px;font-weight:700;cursor:pointer;width:100%;margin-top:9px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.pill{background:#edf3f8;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:750}.progress{height:8px;background:#edf0f4;border-radius:99px;overflow:hidden;margin:12px 0 18px}.bar{height:100%;background:#2b8a60;width:0;transition:width .2s}
+.prompt{font-size:clamp(27px,7vw,36px);font-weight:850;text-align:center;padding:24px 8px 10px}.hint{text-align:center;color:var(--muted);font-size:13px;margin-bottom:15px}
+.choices{display:grid;gap:10px}.choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:white;border:1.5px solid var(--line);border-radius:13px;padding:15px;cursor:pointer;font-size:16px;font-weight:650;color:var(--ink)}.letter{width:28px;height:28px;display:grid;place-items:center;background:#f0f3f7;border-radius:8px;font-size:13px;color:#526176;flex:none}.choice.correct{border-color:var(--green);background:#effaf3}.choice.wrong{border-color:var(--red);background:#fff1f1}.choice:disabled{cursor:default;transform:none}
+.feedback{border-radius:13px;padding:14px;margin:14px 0;font-size:14px;line-height:1.5}.feedback.good{background:#effaf3;color:#12643a}.feedback.bad{background:#fff1f1;color:#9f282d}
+.score{font-weight:800}.hidden{display:none!important}.result{text-align:center;padding:15px 5px}.bigscore{font-size:48px;font-weight:900;color:var(--green);margin:8px}.footer{text-align:center;color:#8a93a2;font-size:12px;margin-top:22px}
+@media(min-width:560px){.wrap{padding-top:28px}.card{padding:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">🇪🇸 ESPAÑOL MARATHON</div>
+  <div class="hero">Изучай испанский!</div>
+  <p class="sub">30 вопросов · 3 варианта ответа · Твой личный языковой марафон</p>
+</header>
+
+<section id="menu" class="card">
+  <h2>Выбери сложность</h2>
+  <div class="levels">
+    <button class="level" data-level="easy"><strong>🟢 Лёгкий</strong><span>Базовые слова, приветствия, еда и цвета</span></button>
+    <button class="level" data-level="medium"><strong>🟡 Средний</strong><span>Путешествия, повседневная жизнь и глаголы</span></button>
+    <button class="level" data-level="hard"><strong>🔴 Сложный</strong><span>Продвинутая лексика и выражения</span></button>
+  </div>
+</section>
+
+<section id="game" class="card hidden">
+  <div class="topline"><span id="levelTag" class="pill"></span><span id="counter" class="muted"></span></div>
+  <div class="progress"><div id="bar" class="bar"></div></div>
+  <div class="topline"><span class="muted">Текущий счёт</span><span class="score">⭐ <span id="score">0</span></span></div>
+  <div class="prompt" id="word"></div>
+  <div class="hint">Как это переводится на испанский?</div>
+  <div id="choices" class="choices"></div>
+  <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+  <button id="next" class="primary hidden">Следующий вопрос →</button>
+  <button id="quit" class="secondary">Выйти из забега</button>
+</section>
+
+<section id="result" class="card hidden">
+  <div class="result">
+    <div style="font-size:42px">🏁</div>
+    <h2>Забег завершён!</h2>
+    <div class="bigscore"><span id="finalScore">0</span>/30</div>
+    <p id="percent" class="muted"></p>
+    <h3 id="comment"></h3>
+    <button id="again" class="primary">Повторить этот уровень</button>
+    <button id="change" class="secondary">Выбрать другой уровень</button>
+  </div>
+</section>
+<div class="footer">Испанский марафон · Учись каждый день 🇪🇸</div>
+</div>
+<script>
+const BANKS = {
+easy: [
+["Привет","Hola","Adiós","Gracias"],["Спасибо","Gracias","Por favor","Perdón"],["Пожалуйста","Por favor","De nada","Buenos días"],["Пока","Adiós","Hola","Hasta luego"],["Да","Sí","No","Quizás"],["Нет","No","Sí","Nunca"],["Вода","Agua","Leche","Jugo"],["Дом","Casa","Coche","Mesa"],["Кошка","Gato","Perro","Pájaro"],["Собака","Perro","Gato","Caballo"],["Хлеб","Pan","Queso","Arroz"],["Молоко","Leche","Agua","Café"],["Я","Yo","Tú","Él"],["Ты","Tú","Yo","Ella"],["Мама","Madre","Padre","Hermana"],["Папа","Padre","Madre","Hijo"],["Друг","Amigo","Enemigo","Vecino"],["Книга","Libro","Mesa","Silla"],["Школа","Escuela","Tienda","Hospital"],["Солнце","Sol","Luna","Estrella"],["Луна","Luna","Sol","Nube"],["Красный","Rojo","Azul","Verde"],["Синий","Azul","Rojo","Negro"],["Зелёный","Verde","Amarillo","Blanco"],["Большой","Grande","Pequeño","Corto"],["Маленький","Pequeño","Grande","Largo"],["Хорошо","Bien","Mal","Lejos"],["День","Día","Noche","Tarde"],["Ночь","Noche","Día","Mañana"],["Еда","Comida","Bebida","Ropa"],["Кофе","Café","Té","Leche"],["Стол","Mesa","Silla","Puerta"],["Один","Uno","Dos","Tres"],["Два","Dos","Uno","Cuatro"],["Три","Tres","Cinco","Dos"],["Семья","Familia","Amigos","Trabajo"],["Город","Ciudad","País","Pueblo"]
+],
+medium: [
+["Завтрак","Desayuno","Cena","Almuerzo"],["Обед","Almuerzo","Desayuno","Merienda"],["Ужин","Cena","Comida","Desayuno"],["Путешествие","Viaje","Trabajo","Camino"],["Самолёт","Avión","Tren","Barco"],["Вокзал","Estación","Aeropuerto","Hospital"],["Больница","Hospital","Escuela","Farmacia"],["Врач","Médico","Abogado","Camarero"],["Покупать","Comprar","Vender","Pagar"],["Продавать","Vender","Comprar","Buscar"],["Деньги","Dinero","Tiempo","Precio"],["Дорогой (по цене)","Caro","Barato","Gratis"],["Дешёвый","Barato","Caro","Rico"],["Встреча","Reunión","Fiesta","Viaje"],["Забывать","Olvidar","Recordar","Aprender"],["Помнить","Recordar","Olvidar","Cambiar"],["Учиться","Aprender","Enseñar","Dormir"],["Работать","Trabajar","Descansar","Jugar"],["Уставший","Cansado","Enfermo","Contento"],["Счастливый","Feliz","Triste","Enfadado"],["Погода","Tiempo","Comida","Ropa"],["Дождь","Lluvia","Nieve","Viento"],["Снег","Nieve","Lluvia","Nube"],["Одежда","Ropa","Zapatos","Comida"],["Обувь","Zapatos","Camisa","Sombrero"],["Открытый","Abierto","Cerrado","Lleno"],["Закрытый","Cerrado","Abierto","Roto"],["Всегда","Siempre","Nunca","A veces"],["Иногда","A veces","Siempre","Nunca"],["Потому что","Porque","Aunque","Pero"],["Завтра","Mañana","Ayer","Anoche"],["Вчера","Ayer","Mañana","Hoy"],["Опаздывать","Llegar tarde","Llegar pronto","Salir"],["Выбирать","Elegir","Olvidar","Perder"],["Найти","Encontrar","Buscar","Perder"],["Искать","Buscar","Encontrar","Dejar"],["Совет","Consejo","Pregunta","Respuesta"],["Вопрос","Pregunta","Respuesta","Consejo"]
+],
+hard: [
+["Достижение","Logro","Fracaso","Intento"],["Ответственность","Responsabilidad","Libertad","Posibilidad"],["Окружающая среда","Medio ambiente","Sociedad","Naturaleza"],["Последствие","Consecuencia","Causa","Ventaja"],["Преимущество","Ventaja","Desventaja","Problema"],["Недостаток","Desventaja","Ventaja","Solución"],["Развитие","Desarrollo","Descanso","Cambio"],["Исследование","Investigación","Experiencia","Decisión"],["Возможность","Oportunidad","Dificultad","Necesidad"],["Сомневаться","Dudar","Asegurar","Confiar"],["Добиваться","Lograr","Perder","Evitar"],["Предполагать","Suponer","Confirmar","Rechazar"],["Осознавать","Darse cuenta","Olvidar","Imaginar"],["Убедительный","Convincente","Confuso","Inútil"],["Сложный","Complejo","Sencillo","Fácil"],["Обстоятельство","Circunstancia","Consecuencia","Costumbre"],["Поведение","Comportamiento","Pensamiento","Sentimiento"],["Привычка","Costumbre","Decisión","Oportunidad"],["Улучшать","Mejorar","Empeorar","Mantener"],["Ухудшать","Empeorar","Mejorar","Resolver"],["Предотвращать","Prevenir","Permitir","Provocar"],["Поддерживать","Apoyar","Rechazar","Evitar"],["Достигать","Alcanzar","Abandonar","Perder"],["Разочарование","Decepción","Esperanza","Alegría"],["Уверенность","Confianza","Duda","Vergüenza"],["Справедливость","Justicia","Libertad","Igualdad"],["Несмотря на","A pesar de","Debido a","En lugar de"],["Следовательно","Por lo tanto","Sin embargo","Por ejemplo"],["Тем не менее","Sin embargo","Por lo tanto","Además"],["Брать на себя ответственность","Asumir la responsabilidad","Tomar una decisión","Tener en cuenta"],["Достигать соглашения","Llegar a un acuerdo","Poner en duda","Darse cuenta"],["Принимать решение","Tomar una decisión","Asumir un riesgo","Llegar tarde"],["Иметь в виду","Tener en cuenta","Dar por hecho","Echar de menos"],["Ставить под сомнение","Poner en duda","Tener en cuenta","Llegar a un acuerdo"],["Учитывать","Tener en cuenta","Darse cuenta","Dejar de lado"],["Недоразумение","Malentendido","Desarrollo","Agradecimiento"],["Вероятность","Probabilidad","Responsabilidad","Desigualdad"],["Устойчивый","Sostenible","Temporal","Inseguro"]
+]
+};
+const LABELS={easy:"🟢 Лёгкий уровень",medium:"🟡 Средний уровень",hard:"🔴 Сложный уровень"};
+let level=null, questions=[], index=0, score=0, answered=false;
+const $=id=>document.getElementById(id);
+function show(id){["menu","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function start(l){level=l;questions=shuffle([...BANKS[l]]).slice(0,30);index=0;score=0;show("game");render();}
+function render(){
+ answered=false;const q=questions[index];
+ $("levelTag").textContent=LABELS[level];$("counter").textContent=`Вопрос ${index+1} из 30`;
+ $("bar").style.width=`${index/30*100}%`;$("score").textContent=score;$("word").textContent=q[0];
+ $("feedback").className="feedback hidden";$("next").classList.add("hidden");
+ $("next").textContent=index===29?"Завершить забег 🏁":"Следующий вопрос →";
+ const opts=shuffle([q[1],q[2],q[3]]);
+ $("choices").innerHTML="";
+ opts.forEach((v,i)=>{const b=document.createElement("button");b.className="choice";b.innerHTML=`<span class="letter">${"АБВ"[i]}</span><span></span>`;b.querySelector("span:last-child").textContent=v;b.addEventListener("click",()=>answer(v,b));$("choices").appendChild(b);});
+}
+function answer(value,button){
+ if(answered)return;answered=true;const q=questions[index],good=value===q[1];
+ if(good)score++;
+ [...$("choices").children].forEach(b=>{b.disabled=true;const val=b.querySelector("span:last-child").textContent;if(val===q[1])b.classList.add("correct");});
+ if(!good)button.classList.add("wrong");
+ $("score").textContent=score;
+ $("feedback").className=`feedback ${good?"good":"bad"}`;
+ $("feedback").textContent=good?"✅ Правильно! Молодец!":"❌ Неправильно. Правильный ответ: "+q[1];
+ $("next").classList.remove("hidden");
+}
+function finish(){
+ $("finalScore").textContent=score;$("percent").textContent=`Ты ответил правильно на ${Math.round(score/30*100)}% вопросов.`;
+ $("comment").textContent=score>=27?"🏆 Превосходно! Ты настоящий мастер!":score>=20?"👏 Отличный результат!":score>=12?"🙂 Неплохо! Продолжай тренироваться!":"💪 Не сдавайся — с практикой станет лучше!";
+ show("result");
+}
+document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>start(b.dataset.level)));
+$("next").addEventListener("click",()=>{if(index===29)finish();else{index++;render();}});
+$("quit").addEventListener("click",()=>show("menu"));
+$("again").addEventListener("click",()=>start(level));
+$("change").addEventListener("click",()=>show("menu"));
+</script>
+</body>
+</html>
